@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Affen suchen Bananenbäume – ein Spiel zum unüberwachten Lernen</title>
+    <meta
+      name="description"
+      content="Lernspiel zum unüberwachten Lernen: Affenfamilien suchen ihre Bananenbaum-Gruppe. Entdecke Cluster, Prototypen und Vektorquantisierung – nach der Idee „Goldrausch“ aus SnAIp."
+    />
+    <meta name="theme-color" content="#1f4d2b" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231f4d2b'/%3E%3Cpath d='M14 40 C 24 52, 44 50, 52 20 C 53 15, 48 13, 47 18 C 43 36, 30 42, 17 36 C 12 34, 10 38, 14 40 Z' fill='%23f5c518' stroke='%23a37b00' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M47 18 L49 12' stroke='%236b4226' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    <header class="topbar">
+      <button class="brand" id="brand" type="button" aria-label="Zur Startseite">
+        <span class="brand-icon" id="brand-icon"></span>
+        <span class="brand-text">Affen suchen <strong>Bananenbäume</strong></span>
+      </button>
+      <ol class="steps" aria-label="Spielablauf">
+        <li data-step="start"><span>1</span> Start</li>
+        <li data-step="game"><span>2</span> Spielen</li>
+        <li data-step="eval"><span>3</span> Auswertung</li>
+        <li data-step="explain"><span>4</span> Erklärung</li>
+      </ol>
+    </header>
+
+    <main id="main">
+      <!-- ============ START ============ -->
+      <section id="screen-start" class="screen" aria-labelledby="start-title">
+        <div class="hero">
+          <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+          <div class="hero-text">
+            <p class="kicker">Ein Spiel zum unüberwachten Lernen</p>
+            <h1 id="start-title" tabindex="-1">Affen suchen Bananenbäume</h1>
+            <p class="story">
+              Im Dschungel wachsen Bananenbäume in Gruppen – aber niemand weiß, wo genau.
+              Mehrere Affenfamilien wollen ihr Schlafnest möglichst nah an „ihrer“ Baumgruppe bauen,
+              damit der Weg zum Frühstück kurz ist. Kundschafter melden nacheinander, wo sie einen
+              Bananenbaum gesehen haben. Doch Affen haben ein schlechtes Gedächtnis: Jede Meldung
+              hören sie nur ein einziges Mal.
+            </p>
+          </div>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card" type="button" data-mode="einfach">
+            <span class="mode-faces" data-faces="3"></span>
+            <span class="mode-name">Einfach</span>
+            <span class="mode-facts">3 Familien · 18 Karten</span>
+            <span class="mode-desc">Die Baumgruppen liegen deutlich auseinander.</span>
+            <span class="btn btn-primary mode-go">Los geht’s</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="fortgeschritten">
+            <span class="mode-faces" data-faces="4"></span>
+            <span class="mode-name">Fortgeschritten</span>
+            <span class="mode-facts">4 Familien · 24 Karten</span>
+            <span class="mode-desc">Gruppen überlappen, dazu ein paar einzelne Ausreißer-Bäume.</span>
+            <span class="btn btn-primary mode-go">Los geht’s</span>
+          </button>
+        </div>
+
+        <div class="howto">
+          <h2>So geht’s</h2>
+          <ol class="howto-list">
+            <li>
+              <strong>Eine Karte nach der anderen.</strong> Jede Sichtungskarte zeigt, wo ein
+              Bananenbaum steht, z.&nbsp;B. <em>x&nbsp;=&nbsp;34, y&nbsp;=&nbsp;71</em>.
+            </li>
+            <li>
+              <strong>Nur einmal ansehen.</strong> Danach wird die Karte wieder verdeckt und der
+              Baum verschwindet. Notizen sind verboten!
+            </li>
+            <li>
+              <strong>Nest verschieben.</strong> Nach jeder Karte darfst du ein Nest ziehen – mit
+              Maus, Finger oder Pfeiltasten.
+            </li>
+            <li>
+              <strong>Ziel:</strong> Am Ende soll jedes Nest mitten in „seiner“ Baumgruppe liegen.
+            </li>
+          </ol>
+          <details class="teacher">
+            <summary>Für Lehrkräfte: gleicher Kartenstapel für alle</summary>
+            <p>
+              Gebt hier dieselbe Nummer ein, dann bekommen alle dieselben Karten in derselben
+              Reihenfolge (auch per Link: <code>?stapel=1234</code>). Leer lassen = zufällig.
+            </p>
+            <label class="seed-label"
+              >Kartenstapel-Nr.
+              <input id="seed-input" type="number" inputmode="numeric" min="1" max="99999" placeholder="zufällig"
+            /></label>
+          </details>
+        </div>
+      </section>
+
+      <!-- ============ SPIEL ============ -->
+      <section id="screen-game" class="screen" hidden aria-labelledby="game-title">
+        <div class="play-layout">
+          <div class="map-card">
+            <svg id="game-map" class="map" role="img" aria-label="Waldkarte mit Koordinatengitter und Nestern"></svg>
+          </div>
+          <aside class="panel" aria-live="polite">
+            <h2 id="game-title" class="panel-title" tabindex="-1">Der Wald</h2>
+            <div id="game-panel"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ AUSWERTUNG ============ -->
+      <section id="screen-eval" class="screen" hidden aria-labelledby="eval-title">
+        <div class="play-layout">
+          <div class="map-card">
+            <div class="tabs" role="tablist" aria-label="Ansicht">
+              <button role="tab" id="tab-me" class="tab" aria-selected="true" type="button">Dein Ergebnis</button>
+              <button role="tab" id="tab-pc" class="tab" aria-selected="false" type="button"><span class="long">Wie hätte der Computer es gemacht?</span><span class="short">Der Computer</span></button>
+            </div>
+            <svg id="eval-map" class="map" role="img" aria-label="Waldkarte mit allen Bäumen und Nestern"></svg>
+            <div class="legend" id="eval-legend"></div>
+          </div>
+          <aside class="panel" aria-live="polite">
+            <h2 id="eval-title" class="panel-title" tabindex="-1">Auswertung</h2>
+            <div id="eval-panel"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ ERKLÄRUNG ============ -->
+      <section id="screen-explain" class="screen" hidden aria-labelledby="explain-title">
+        <div class="explain">
+          <h1 id="explain-title" tabindex="-1">Das war unüberwachtes Lernen</h1>
+          <p class="lead">
+            Die Affen bekamen nur <strong>Daten</strong> – die Orte von Bäumen. Niemand hat ihnen
+            gesagt, welcher Baum zu welcher Gruppe gehört, und es gab auch keine Belohnung für gute
+            Züge. Trotzdem sind am Ende Gruppen entstanden.
+          </p>
+
+          <div class="merke">
+            <h2><span class="merke-tag">Merke</span></h2>
+            <ul>
+              <li>
+                Beim <strong>unüberwachten Lernen</strong> bekommt der Computer nur Rohdaten –
+                ohne richtige Antworten (<em>Labels</em>) wie beim überwachten Lernen und ohne
+                Belohnung wie beim bestärkenden Lernen.
+              </li>
+              <li>
+                Der Algorithmus findet selbst Gruppen ähnlicher Daten. Solche Gruppen heißen
+                <strong>Cluster</strong>.
+              </li>
+              <li>
+                Jedes Nest steht stellvertretend für seine Gruppe – es ist ein
+                <strong>Prototyp</strong>. Ein neuer Baum gehört zu dem Cluster, dessen Prototyp
+                ihm am nächsten ist.
+              </li>
+            </ul>
+          </div>
+
+          <div class="types" aria-label="Drei Arten des maschinellen Lernens">
+            <div class="type">
+              <h3>Überwachtes Lernen</h3>
+              <p>Daten <strong>mit</strong> richtigen Antworten (Labels).</p>
+              <p class="ex">z.&nbsp;B. Fotos mit der Beschriftung „Hund“ oder „Katze“</p>
+            </div>
+            <div class="type">
+              <h3>Bestärkendes Lernen</h3>
+              <p>Ausprobieren und <strong>Belohnung</strong> bekommen.</p>
+              <p class="ex">z.&nbsp;B. ein Spiel immer wieder spielen und aus Siegen lernen</p>
+            </div>
+            <div class="type type-this">
+              <h3>Unüberwachtes Lernen</h3>
+              <p><strong>Nur Daten</strong> – die Struktur selbst finden.</p>
+              <p class="ex">z.&nbsp;B. Bananenbäume in Gruppen einteilen</p>
+            </div>
+          </div>
+
+          <div class="algo">
+            <div class="algo-text">
+              <h2>So macht es der Computer: Vektorquantisierung</h2>
+              <ol class="algo-steps">
+                <li><span>1</span><div>Setze die <em>k</em> Nester (Prototypen) an <strong>zufällige</strong> Stellen.</div></li>
+                <li><span>2</span><div>Nimm die nächste Karte und suche das Nest, das dem Baum <strong>am nächsten</strong> liegt.</div></li>
+                <li><span>3</span><div>Verschiebe dieses Nest um die <strong>Hälfte des Weges</strong> zum Baum. Weiter mit Schritt&nbsp;2, bis alle Karten verbraucht sind.</div></li>
+              </ol>
+              <p class="formula">
+                Für Profis: <span class="math">Nest<sub>neu</sub> = Nest<sub>alt</sub> + ½ · (Baum − Nest<sub>alt</sub>)</span>
+              </p>
+            </div>
+            <figure class="algo-figure">
+              <svg id="algo-svg" viewBox="0 0 320 222" role="img" aria-label="Skizze: Das nächste Nest rückt die Hälfte des Weges zum Baum"></svg>
+              <figcaption>Schritt 2 und 3: Das nächste Nest rückt den halben Weg zum Baum.</figcaption>
+            </figure>
+          </div>
+
+          <h2 class="q-title">Leitfragen</h2>
+          <div class="questions">
+            <details class="question">
+              <summary>Warum landen Nester manchmal genau zwischen zwei Gruppen?</summary>
+              <p>
+                Wenn ein Nest abwechselnd Bäume aus zwei Gruppen „abbekommt“, wird es hin- und
+                hergezogen und bleibt in der Mitte hängen – wo gar kein Baum steht. Ein anderes
+                Nest bekommt dafür vielleicht nie einen Baum ab.
+              </p>
+            </details>
+            <details class="question">
+              <summary>Welche Rolle spielen die Startpositionen und die Reihenfolge der Karten?</summary>
+              <p>
+                Die Startpositionen entscheiden, welches Nest zuerst „zuständig“ ist. Und weil
+                jedes Nest immer den halben Weg geht, zählt der letzte Baum am meisten: Er wirkt
+                mit ½, der vorletzte nur noch mit ¼, der davor mit ⅛ … Gleiche Karten in anderer
+                Reihenfolge können also ein anderes Ergebnis liefern.
+              </p>
+            </details>
+            <details class="question">
+              <summary>Wie könnte man das Verfahren verbessern?</summary>
+              <p>
+                Zum Beispiel mit <strong>mehreren Durchgängen</strong> durch den Kartenstapel oder
+                mit <strong>kleiner werdenden Schritten</strong> (½, ⅓, ¼, …) – dann landet jedes
+                Nest genau im Mittelwert „seiner“ Bäume. Probier beides in der Auswertung unter
+                „Variante“ aus!
+              </p>
+            </details>
+            <details class="question">
+              <summary>Woher weiß man eigentlich, wie viele Familien (Gruppen) es gibt?</summary>
+              <p>
+                Gar nicht – die Anzahl <em>k</em> muss man vorher festlegen. Man kann verschiedene
+                Werte ausprobieren und schauen, ab wann der durchschnittliche Weg kaum noch kürzer
+                wird. Das nennt man die „Ellbogen-Methode“.
+              </p>
+            </details>
+          </div>
+
+          <div class="kmeans">
+            <h2>Ein naher Verwandter: k-Means</h2>
+            <p>
+              Statt ein Nest nur einen halben Schritt zu verschieben, setzt <strong>k-Means</strong>
+              jedes Nest direkt in den <strong>Mittelwert</strong> (Schwerpunkt) aller Bäume, die
+              ihm am nächsten sind – und wiederholt das, bis sich nichts mehr ändert. Dafür muss man
+              sich aber alle Karten merken. Die „bestmöglichen Nester“ in der Auswertung wurden so
+              berechnet.
+            </p>
+            <p class="where">
+              <strong>Wo kommt das vor?</strong> Kundengruppen in Online-Shops finden, ähnliche
+              Songs zusammenfassen oder die Farben eines Bildes auf wenige Farben reduzieren.
+            </p>
+          </div>
+
+          <div class="actions center">
+            <button class="btn btn-primary btn-lg" id="again-btn" type="button">Nochmal spielen</button>
+            <button class="btn btn-ghost" id="mode-btn" type="button">Anderen Modus wählen</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <nav class="footer-links" aria-label="Rechtliches">
+        <a href="https://tinfo.space/" target="_blank" rel="noopener">Ein Angebot von tinfo.space</a>
+        <a href="https://contact.tinfo.space/" target="_blank" rel="noopener">Kontakt</a>
+        <a href="https://tinfo.space/about/impressum" target="_blank" rel="noopener">Impressum</a>
+        <a href="https://tinfo.space/about/privacy" target="_blank" rel="noopener">Datenschutz</a>
+      </nav>
+      <p class="credit">
+        <a href="https://computingeducation.de/proj-snaip-B/" target="_blank" rel="noopener"
+          >Idee nach „Goldrausch“ aus SnAIp von Stefan Seegerer (computingeducation.de)</a
+        >
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
