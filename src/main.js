@@ -40,10 +40,10 @@ const VARIANTS = {
     text: 'Das Nest, das dem Baum am nächsten ist, rückt <strong>die Hälfte des Weges</strong> auf ihn zu.',
   },
   decreasing: {
-    label: 'Kleiner werdende Schritte (½, ⅓, ¼ …)',
+    label: 'Kleiner werdende Schritte (1, ½, ⅓ …)',
     rule: 'decreasing',
     passes: 1,
-    text: 'Das nächste Nest rückt auf den Baum zu – beim ersten Baum ½, beim zweiten ⅓, dann ¼ … des Weges. So landet es im <strong>Mittelwert</strong> seiner Bäume.',
+    text: 'Das nächste Nest rückt auf den Baum zu – beim ersten Baum springt es ganz hin, beim zweiten rückt es ½, dann ⅓ … des Weges. So landet es genau im <strong>Mittelwert</strong> seiner Bäume.',
   },
   twice: {
     label: 'Zwei Durchgänge (halber Weg)',
@@ -534,7 +534,7 @@ function renderEvalMap(animate = false) {
         const mx = (A.x + T.x) / 2 + nx * 26;
         const my = (A.y + T.y) / 2 + ny * 26;
         const showPill = L > 70;
-        const frac = st.rate === 0.5 ? '½' : `1/${Math.round(1 / st.rate)}`;
+        const frac = st.rate === 0.5 ? '½' : st.rate === 1 ? 'ganz' : `1/${Math.round(1 / st.rate)}`;
         m.trees.innerHTML += `
           <line x1="${A.x}" y1="${A.y}" x2="${P.x}" y2="${P.y}" stroke="${f.color}" stroke-width="2.5" stroke-dasharray="7 7" stroke-opacity=".8"/>
           <circle cx="${A.x}" cy="${A.y}" r="22" fill="#fff" fill-opacity=".55" stroke="${f.color}" stroke-width="3" stroke-dasharray="5 5"/>`;
@@ -615,7 +615,7 @@ function barsMarkup() {
       value: r.seenEnd ? r.score : null,
       cls: 'bar-pc',
     },
-    { key: 'best', label: 'Bestmöglich', value: state.best.score, cls: 'bar-best' },
+    { key: 'best', label: 'Sehr gut (k-Means)', value: state.best.score, cls: 'bar-best' },
   ];
   const max = Math.max(...rows.filter((x) => x.value != null).map((x) => x.value)) * 1.08;
   return `<div class="bars" role="table" aria-label="Vergleich: durchschnittlicher Weg vom Baum zum Nest">
@@ -645,7 +645,7 @@ function renderLegend() {
   let s = FAMILIES.slice(0, k)
     .map((f) => `<span class="lg"><i class="dot" style="background:${f.color}"></i>${f.name}</span>`)
     .join('');
-  if (state.showCentres) s += `<span class="lg"><i class="cross"></i>bestmögliche Neststelle (k-Means)</span>`;
+  if (state.showCentres) s += `<span class="lg"><i class="cross"></i>sehr gute Neststelle (k-Means)</span>`;
   if (state.evalTab === 'pc') {
     const r = state.replay;
     if (r.step < r.run.steps.length) {
@@ -677,7 +677,7 @@ function renderEval() {
       </div>
       <p>Jetzt siehst du alle Bäume. Jeder ist in der Farbe des Nests eingefärbt, das ihm <strong>am nächsten</strong> liegt.</p>
       <div id="bars-slot">${barsMarkup()}</div>
-      <div class="toggles">${switchMarkup('chk-centres', 'Bestmögliche Neststellen zeigen', state.showCentres)}</div>
+      <div class="toggles">${switchMarkup('chk-centres', 'Sehr gute Neststellen zeigen', state.showCentres)}</div>
       <div class="actions column">
         <button class="btn btn-primary btn-lg" id="to-pc" type="button">Wie hätte der Computer es gemacht?</button>
         <button class="btn btn-ghost" id="to-explain" type="button">Weiter: Was steckt dahinter?</button>
@@ -706,7 +706,7 @@ function renderEval() {
       <div id="bars-slot">${barsMarkup()}</div>
       <div class="toggles">
         ${switchMarkup('chk-mine', 'Meine Nester einblenden', state.showMine)}
-        ${switchMarkup('chk-centres', 'Bestmögliche Neststellen zeigen', state.showCentres)}
+        ${switchMarkup('chk-centres', 'Sehr gute Neststellen zeigen', state.showCentres)}
       </div>
       <label class="variant">Variante ausprobieren
         <select id="variant-select">${Object.entries(VARIANTS)
@@ -798,7 +798,7 @@ function updateReplayUI() {
     const f = FAMILIES[st.index];
     const cardNo = st.pointIndex + 1;
     const passTxt = passes > 1 ? `Durchgang ${st.pass + 1}, ` : '';
-    text = `${passTxt}Karte ${cardNo} von ${N}: Baum bei (${st.point.x}&nbsp;|&nbsp;${st.point.y}). Am nächsten ist <span class="fam" style="--c:${f.color}">${f.name}</span> – ${fmt(st.distance)}&nbsp;m entfernt. ${f.name} rückt ${fractionWord(st.rate)} des Weges: ${fmt(st.distance * st.rate)}&nbsp;m.`;
+    text = `${passTxt}Karte ${cardNo} von ${N}: Baum bei (${st.point.x}&nbsp;|&nbsp;${st.point.y}). Am nächsten ist <span class="fam" style="--c:${f.color}">${f.name}</span> – ${fmt(st.distance)}&nbsp;m entfernt. ${f.name} rückt ${st.rate === 1 ? 'den ganzen Weg' : fractionWord(st.rate) + ' des Weges'}: ${fmt(st.distance * st.rate)}&nbsp;m.`;
   }
   $('#pc-text').innerHTML = text;
   $('#pc-back').disabled = r.step === 0;

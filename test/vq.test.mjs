@@ -77,14 +77,14 @@ test('runVQ: Zustände und Schritte passen zusammen', () => {
   assert.equal(two.steps.length, 6);
 });
 
-test('runVQ mit kleiner werdenden Schritten landet im Mittelwert (inkl. Start)', () => {
+test('runVQ mit kleiner werdenden Schritten landet im Mittelwert der Bäume', () => {
   const pts = [
     { x: 10, y: 0 },
     { x: 20, y: 0 },
     { x: 30, y: 0 },
   ];
   const { states } = runVQ(pts, [{ x: 0, y: 0 }], { rule: 'decreasing' });
-  close(states.at(-1)[0].x, (0 + 10 + 20 + 30) / 4);
+  close(states.at(-1)[0].x, (10 + 20 + 30) / 3);
 });
 
 test('Bewertung: durchschnittlicher Weg zum nächsten Nest', () => {

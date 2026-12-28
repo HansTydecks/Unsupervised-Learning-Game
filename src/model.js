@@ -171,12 +171,12 @@ export function vqStep(protos, p, rate = 0.5) {
 
 /**
  * Spielt alle Karten nacheinander mit der VQ-Regel ab.
- * rule: 'half' (immer halber Weg) | 'decreasing' (½, ⅓, ¼, … je Nest)
+ * rule: 'half' (immer halber Weg) | 'decreasing' (1, ½, ⅓, … je Nest)
  * passes: Anzahl der Durchgänge durch den Kartenstapel.
  */
 export function runVQ(points, start, { rule = 'half', passes = 1 } = {}) {
   let protos = start.map((c) => ({ x: c.x, y: c.y }));
-  const counts = protos.map(() => 1);
+  const counts = protos.map(() => 0); // 1. Baum: ganzer Weg, dann ½, ⅓, … → Mittelwert der Bäume
   const states = [protos];
   const steps = [];
   for (let pass = 0; pass < passes; pass++) {
@@ -218,7 +218,7 @@ export function assign(points, protos) {
   return points.map((p) => nearestIndex(p, protos));
 }
 
-/** k-Means mit k-means++-Start und mehreren Neustarts – liefert die „bestmöglichen“ Nester. */
+/** k-Means mit k-means++-Start und mehreren Neustarts – liefert sehr gute (meist optimale) Nester. */
 export function kMeans(points, k, seed = 1, restarts = 30) {
   const rng = createRng(seed ^ 0x2545f491);
   let best = null;
